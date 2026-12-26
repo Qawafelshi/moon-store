@@ -1,7 +1,7 @@
 /* صفحة تأكيد الأوردر — بتفتح بالمرجع العشوائي بتاع الأوردر (مش بالرقم المتسلسل) */
 (async function () {
   const ref = new URLSearchParams(location.search).get('ref');
-  const numberEl = document.getElementById('orderNumber');
+  const numberEl = document.getElementById('orderCode');
   const details = document.getElementById('orderDetails');
 
   try {
