@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1500" width="1200" height="1500" role="img">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8f1e6"/><stop offset="1" stop-color="#efe2cf"/></linearGradient>
+  <radialGradient id="glow" cx="50%" cy="42%" r="52%"><stop offset="0" stop-color="#fff8ec" stop-opacity=".95"/><stop offset="1" stop-color="#fff8ec" stop-opacity="0"/></radialGradient>
+  <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="26"/></filter>
+</defs>
+<rect width="1200" height="1500" fill="url(#bg)"/>
+<rect width="1200" height="1500" fill="url(#glow)"/>
+<ellipse cx="600" cy="800" rx="250" ry="32" fill="#3b2b1c" opacity=".13" filter="url(#soft)"/>
+<g transform="translate(600 660) scale(1.42) translate(-600 -660)">
+<path d="M430 640 Q430 440 600 440 Q770 440 770 640 Z" fill="#6f4c34"/>
+<path d="M600 440 L600 640" stroke="#f0dcc4" stroke-opacity=".25" stroke-width="6"/>
+<path d="M500 470 Q486 560 492 640" stroke="#f0dcc4" stroke-opacity=".2" stroke-width="6" fill="none"/>
+<path d="M700 470 Q714 560 708 640" stroke="#f0dcc4" stroke-opacity=".2" stroke-width="6" fill="none"/>
+<path d="M398 640 Q600 722 802 640 Q806 702 600 718 Q394 702 398 640 Z" fill="#5a3c28"/>
+<circle cx="600" cy="446" r="14" fill="#5a3c28"/>
+</g>
+</svg>

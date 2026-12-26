@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#faf5ec" />
+  <title>إتمام الطلب | {{brandName}}</title>
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div class="topbar">توصيل من 1 لـ 3 أيام عمل · الدفع عند الاستلام</div>
+
+  <header class="header">
+    <div class="header-inner">
+      <a class="logo" href="/" aria-label="{{brandName}} - الرئيسية">
+        <div class="logo-lockup">
+          <div class="logo-mark" dir="ltr">{{brandName}}</div>
+        </div>
+      </a>
+      <div class="header-actions">
+        <a class="icon-btn" href="/" aria-label="الرئيسية">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V21H3z"/><path d="M9 21v-6h6v6"/></svg>
+        </a>
+        <a class="icon-btn" href="/cart.html" aria-label="سلة المشتريات">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+          <span class="cart-badge" id="cartBadge">0</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap-narrow" style="padding-bottom:40px">
+    <div class="page-head">
+      <a class="back-link" href="/cart.html">← رجوع للسلة</a>
+    </div>
+    <h1 class="page-title">إتمام الطلب</h1>
+
+    <form class="form" id="checkoutForm" novalidate>
+      <div class="field">
+        <label class="label" for="name">الاسم بالكامل</label>
+        <input class="input" id="name" name="name" autocomplete="name" placeholder="مثال: محمد أحمد" />
+        <span class="field-error" id="err-name"></span>
+      </div>
+
+      <div class="field">
+        <label class="label" for="phone">رقم الموبايل</label>
+        <input class="input" id="phone" name="phone" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" />
+        <span class="field-error" id="err-phone"></span>
+      </div>
+
+      <div class="field">
+        <label class="label" for="governorate">المحافظة</label>
+        <select class="select" id="governorate" name="governorate">
+          <option value="">اختار المحافظة</option>
+        </select>
+        <span class="field-error" id="err-governorate"></span>
+      </div>
+
+      <div class="field">
+        <label class="label" for="address">العنوان بالتفصيل</label>
+        <textarea class="textarea" id="address" name="address" autocomplete="street-address" placeholder="المنطقة، الشارع، رقم العمارة، الدور"></textarea>
+        <span class="field-error" id="err-address"></span>
+      </div>
+
+      <div class="field">
+        <label class="label" for="notes">ملاحظات <span>(اختياري)</span></label>
+        <textarea class="textarea" id="notes" name="notes" placeholder="أي تفاصيل تحب تقولها للمندوب"></textarea>
+      </div>
+
+      <div class="field">
+        <span class="label">طريقة الدفع</span>
+        <div class="pay-option">
+          <span class="pay-dot"></span>
+          <div>
+            <b>الدفع عند الاستلام</b>
+            <span>تدفع للمندوب لما يوصلك الأوردر</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="checkoutSummary"></div>
+
+      <button class="btn btn-primary btn-block" type="submit" id="submitBtn">تأكيد الطلب</button>
+      <div class="summary-note" style="text-align:center">هنكلمك على رقمك لتأكيد الأوردر قبل الشحن.</div>
+    </form>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand" dir="ltr">{{brandName}}</div>
+      <div class="footer-note">
+        المنتجات والأسعار والصور تجريبية. الدفع عند الاستلام فقط.
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/app.js"></script>
+  <script src="/js/checkout.js"></script>
+</body>
+</html>
