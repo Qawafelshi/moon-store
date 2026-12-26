@@ -58,9 +58,13 @@ function newOrderRef() {
   return crypto.randomBytes(18).toString('base64url');
 }
 
-// كود قصير بيتعرض للعميل (من المرجع نفسه) — الرقم المتسلسل بيفضل داخلي
-function publicCode(ref) {
-  return String(ref || '').slice(0, 8).toUpperCase();
+// كود قصير بيتعرض للعميل — 8 حروف/أرقام إنجليزي، من غير رموز عشان يتقرأ بسهولة
+function newOrderCode() {
+  return crypto.randomBytes(4).toString('hex').toUpperCase();
+}
+
+function publicCode(order) {
+  return String((order && order.code) || '').toUpperCase();
 }
 
 app.disable('x-powered-by');
@@ -162,6 +166,7 @@ app.post('/api/orders', async (req, res) => {
   const order = {
     number: orderBook.next++, // داخلي بس
     ref: newOrderRef(),
+    code: newOrderCode(),
     createdAt: new Date().toISOString(),
     customer: { name, phone, governorate, address, notes },
     items: lines,
@@ -192,7 +197,7 @@ app.post('/api/orders', async (req, res) => {
     })
     .catch((err) => console.error('[qawafel] فشل تصدير الأوردر:', err.message));
 
-  res.status(201).json({ ok: true, ref: order.ref, code: publicCode(order.ref), subtotal, shipping, total });
+  res.status(201).json({ ok: true, ref: order.ref, code: publicCode(order), subtotal, shipping, total });
 });
 
 app.get('/api/orders/:ref', (req, res) => {
@@ -203,7 +208,7 @@ app.get('/api/orders/:ref', (req, res) => {
   res.json({
     ok: true,
     order: {
-      code: publicCode(order.ref),
+      code: publicCode(order),
       createdAt: order.createdAt,
       customer: { name: order.customer.name, governorate: order.customer.governorate },
       items: order.items,
