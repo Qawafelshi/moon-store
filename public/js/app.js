@@ -1,5 +1,5 @@
 /* أدوات مشتركة لكل صفحات المتجر */
-const CART_KEY = 'dibo_cart_v1';
+const CART_KEY = 'moon_cart_v1';
 const store = { products: null, settings: null, brand: null };
 
 const money = (n) => `${Number(n || 0).toLocaleString('en-US')}\u00A0ج.م`;

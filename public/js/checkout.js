@@ -103,8 +103,8 @@
       });
       const data = await res.json();
       if (!res.ok || !data.ok) throw new Error((data && data.error) || 'فشل إنشاء الأوردر');
-      localStorage.removeItem('dibo_cart_v1');
-      location.href = `/order.html?n=${data.orderNumber}`;
+      localStorage.removeItem('moon_cart_v1');
+      location.href = `/order.html?ref=${encodeURIComponent(data.ref)}`;
     } catch (err) {
       submitBtn.disabled = false;
       submitBtn.textContent = 'تأكيد الطلب';

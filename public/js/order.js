@@ -1,26 +1,29 @@
-/* صفحة تأكيد الأوردر */
+/* صفحة تأكيد الأوردر — بتفتح بالمرجع العشوائي بتاع الأوردر (مش بالرقم المتسلسل) */
 (async function () {
-  const number = new URLSearchParams(location.search).get('n');
+  const ref = new URLSearchParams(location.search).get('ref');
   const numberEl = document.getElementById('orderNumber');
   const details = document.getElementById('orderDetails');
 
-  if (number) numberEl.textContent = `#${number}`;
-
   try {
     await loadStore();
-    wireWhatsapp(`أهلاً، عايز أتابع أوردر رقم #${number}`);
+    wireWhatsapp('أهلاً، عايز أتابع أوردر');
   } catch (err) {
     /* الشعار والواتساب مش أساسيين هنا */
   }
 
-  if (!number) return;
+  if (!ref) {
+    details.innerHTML = '<div class="summary-note">مفيش بيانات للأوردر ده.</div>';
+    return;
+  }
 
   try {
-    const res = await fetch(`/api/orders/${encodeURIComponent(number)}`);
+    const res = await fetch(`/api/orders/${encodeURIComponent(ref)}`);
     if (!res.ok) throw new Error('not found');
     const data = await res.json();
     const order = data.order;
-    numberEl.textContent = `#${order.number}`;
+
+    numberEl.textContent = order.code ? `#${order.code}` : '—';
+    wireWhatsapp(`أهلاً، عايز أتابع أوردر #${order.code}`);
 
     details.innerHTML = `
       <div class="summary" style="text-align:start">

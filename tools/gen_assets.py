@@ -2,7 +2,7 @@
 """توليد صور المنتجات (SVG) + تنزيل خط Tajawal محليًا."""
 import os, re, urllib.request
 
-ROOT = "/workspace/dibo-store"
+ROOT = "/workspace/moon-store"
 IMG = os.path.join(ROOT, "public/img")
 FONTS = os.path.join(ROOT, "public/fonts")
 CSS = os.path.join(ROOT, "public/css")

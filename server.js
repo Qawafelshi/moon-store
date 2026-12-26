@@ -1,10 +1,10 @@
 /**
- * متجر منايا — سيرفر بسيط (Node + Express)
+ * متجر Moon — سيرفر بسيط (Node + Express)
  * ----------------------------------------
  * بيقدم الموقع الثابت (public/) وواجهة صغيرة للأوردرات:
  *   GET  /api/products        المنتجات + إعدادات المتجر
  *   POST /api/orders          إنشاء أوردر جديد
- *   GET  /api/orders/:number  ملخص أوردر برقمه (لصفحة التأكيد)
+ *   GET  /api/orders/:ref     ملخص أوردر بمرجعه العشوائي (لصفحة التأكيد)
  *   GET  /healthz             فحص إن السيرفر شغال
  *
  * الأوردرات بتتخزن في data/orders.json. على خطة Render المجانية القرص
@@ -14,9 +14,13 @@
 const express = require('express');
 const path = require('path');
 const fs = require('fs');
+const crypto = require('crypto');
 const { pushOrderToQawafel } = require('./lib/qawafel');
 
 const app = express();
+// Render بيحط بروكسي قدام السيرفر، فبنثق فيه عشان req.ip يبقى IP العميل الحقيقي
+app.set('trust proxy', 1);
+
 const PORT = process.env.PORT || 3000;
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 
@@ -41,9 +45,22 @@ if (!orderBook.next) orderBook.next = 1001;
 function saveOrders() {
   try {
     fs.writeFileSync(ORDERS_FILE, JSON.stringify(orderBook, null, 2));
+    return true;
   } catch (err) {
     console.error('[orders] تعذّر حفظ الأوردر على القرص:', err.message);
+    return false;
   }
+}
+
+// مرجع عام عشوائي للأوردر: ده اللي بيتعرض في اللينك بدل الرقم المتسلسل.
+// 18 بايت = 24 حرف، يعني مستحيل حد يخمّنه.
+function newOrderRef() {
+  return crypto.randomBytes(18).toString('base64url');
+}
+
+// كود قصير بيتعرض للعميل (من المرجع نفسه) — الرقم المتسلسل بيفضل داخلي
+function publicCode(ref) {
+  return String(ref || '').slice(0, 8).toUpperCase();
 }
 
 app.disable('x-powered-by');
@@ -111,7 +128,8 @@ app.post('/api/orders', async (req, res) => {
   const errors = {};
   if (name.length < 2) errors.name = 'اكتب الاسم بالكامل';
   if (!phoneRe.test(phone)) errors.phone = 'اكتب رقم موبايل مصري صحيح (مثال: 01012345678)';
-  if (!(settings.shipping || {})[governorate]) errors.governorate = 'اختار المحافظة';
+  const shippingTable = settings.shipping || {};
+  if (!Object.prototype.hasOwnProperty.call(shippingTable, governorate)) errors.governorate = 'اختار المحافظة';
   if (address.length < 10) errors.address = 'اكتب العنوان بالتفصيل (الشارع والعمارة)';
   if (!items.length) errors.items = 'السلة فاضية';
   if (Object.keys(errors).length) return res.status(400).json({ ok: false, errors });
@@ -142,7 +160,8 @@ app.post('/api/orders', async (req, res) => {
   const total = subtotal + shipping;
 
   const order = {
-    number: orderBook.next++,
+    number: orderBook.next++, // داخلي بس
+    ref: newOrderRef(),
     createdAt: new Date().toISOString(),
     customer: { name, phone, governorate, address, notes },
     items: lines,
@@ -154,7 +173,12 @@ app.post('/api/orders', async (req, res) => {
   };
 
   orderBook.items.push(order);
-  saveOrders();
+  if (!saveOrders()) {
+    // لو الحفظ فشل، بنرجّع الخطأ ومبنقولش للعميل إن الأوردر اتسجل
+    orderBook.items.pop();
+    orderBook.next = order.number;
+    return res.status(500).json({ ok: false, error: 'تعذّر تسجيل الأوردر. جرّب تاني أو كلمنا على واتساب.' });
+  }
   recent.push(now);
   hits.set(ip, recent);
 
@@ -168,17 +192,18 @@ app.post('/api/orders', async (req, res) => {
     })
     .catch((err) => console.error('[qawafel] فشل تصدير الأوردر:', err.message));
 
-  res.status(201).json({ ok: true, orderNumber: order.number, subtotal, shipping, total });
+  res.status(201).json({ ok: true, ref: order.ref, code: publicCode(order.ref), subtotal, shipping, total });
 });
 
-app.get('/api/orders/:number', (req, res) => {
-  const number = parseInt(req.params.number, 10);
-  const order = orderBook.items.find((o) => o.number === number);
+app.get('/api/orders/:ref', (req, res) => {
+  const ref = String(req.params.ref || '');
+  if (!/^[A-Za-z0-9_-]{16,64}$/.test(ref)) return res.status(404).json({ ok: false, error: 'الأوردر مش موجود' });
+  const order = orderBook.items.find((o) => o.ref === ref);
   if (!order) return res.status(404).json({ ok: false, error: 'الأوردر مش موجود' });
   res.json({
     ok: true,
     order: {
-      number: order.number,
+      code: publicCode(order.ref),
       createdAt: order.createdAt,
       customer: { name: order.customer.name, governorate: order.customer.governorate },
       items: order.items,
@@ -226,4 +251,4 @@ app.use(
 
 app.use((req, res) => res.status(404).sendFile(path.join(__dirname, 'public', '404.html')));
 
-app.listen(PORT, () => console.log(`منايا ستور شغال على بورت ${PORT}`));
+app.listen(PORT, () => console.log(`Moon store شغال على بورت ${PORT}`));

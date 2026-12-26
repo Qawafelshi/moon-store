@@ -1,8 +1,8 @@
 {
-  "name": "dibo-store",
+  "name": "moon-store",
   "version": "1.0.0",
   "private": true,
-  "description": "متجر ديبو — متجر أونلاين عربي RTL (نسخة تجريبية، الاسم مؤقت)",
+  "description": "متجر Moon — متجر أونلاين عربي RTL (Node + Express)",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
